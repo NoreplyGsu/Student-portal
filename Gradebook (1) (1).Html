@@ -1,0 +1,818 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Georgia State University - Student Gradebook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400&family=Merriweather:wght@700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+:root{
+  --primary:#0033A0;--primary-dark:#002275;--primary-light:#0050D4;
+  --primary-50:#E8EEFB;--primary-100:#C5D5F0;--primary-200:#8FAAE0;
+  --accent:#0066CC;--bg:#EEF2F7;--card:#FFFFFF;
+  --text:#1A1A2E;--text-muted:#5A6270;--border:#D5DDE8;
+  --success:#00875A;--warning:#C9960C;--danger:#CC3333;
+  --grade-a:#00875A;--grade-b:#2563EB;--grade-c:#C9960C;--grade-d:#E67E22;--grade-f:#CC3333;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Source Sans 3',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column}
+::-webkit-scrollbar{width:8px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:var(--primary-200);border-radius:4px}
+
+/* ── HEADER ── */
+.header{background:linear-gradient(135deg,var(--primary-dark) 0%,var(--primary) 100%);color:#fff;padding:0 28px;height:64px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 12px rgba(0,34,117,.35);position:sticky;top:0;z-index:100}
+.header-left{display:flex;align-items:center;gap:14px}
+.header-shield{width:42px;height:42px;background:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:11px;font-family:'Merriweather',serif;color:var(--primary);line-height:1.1;text-align:center;flex-shrink:0}
+.header-uni{font-family:'Merriweather',serif;font-size:17px;font-weight:700;letter-spacing:.3px}
+.header-portal{font-size:13px;opacity:.75;font-weight:400;margin-left:14px;padding-left:14px;border-left:1px solid rgba(255,255,255,.25)}
+.header-right{display:flex;align-items:center;gap:14px;font-size:14px}
+.header-right .sname{font-weight:700;letter-spacing:.2px}
+.header-right .sid{opacity:.7;font-size:13px;font-family:'Source Sans 3',monospace}
+.header-right .hdiv{width:1px;height:22px;background:rgba(255,255,255,.25)}
+.header-icon-btn{width:36px;height:36px;border-radius:8px;background:rgba(255,255,255,.12);border:none;color:#fff;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .2s}
+.header-icon-btn:hover{background:rgba(255,255,255,.22)}
+
+/* ── SUB-HEADER / SEMESTER TABS ── */
+.sub-header{background:#fff;border-bottom:1px solid var(--border);padding:0 28px;display:flex;align-items:center;height:52px;gap:6px}
+.sem-tab{padding:7px 18px;font-size:14px;font-weight:500;color:var(--text-muted);border:none;background:none;cursor:pointer;border-radius:6px;transition:all .2s;font-family:inherit}
+.sem-tab:hover{background:var(--primary-50);color:var(--primary)}
+.sem-tab.active{background:var(--primary);color:#fff;font-weight:700}
+.sem-badge{font-size:10px;padding:2px 7px;border-radius:10px;margin-left:6px;font-weight:700;vertical-align:middle}
+.sem-tab.active .sem-badge{background:rgba(255,255,255,.22);color:#fff}
+.sem-tab:not(.active) .sem-badge{background:var(--primary-100);color:var(--primary)}
+.sub-right{margin-left:auto;display:flex;align-items:center;gap:12px}
+.btn-print{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;font-size:13px;font-weight:600;color:var(--primary);background:#fff;border:1px solid var(--border);border-radius:8px;cursor:pointer;transition:all .2s;font-family:inherit}
+.btn-print:hover{background:var(--primary-50);border-color:var(--primary)}
+
+/* ── MAIN ── */
+.main{flex:1;padding:28px;max-width:1240px;margin:0 auto;width:100%}
+.dash-header{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:24px;flex-wrap:wrap;gap:16px}
+.dash-title{font-size:26px;font-weight:800;color:var(--text)}
+.dash-sub{font-size:14px;color:var(--text-muted);margin-top:2px}
+.gpa-pill{background:linear-gradient(135deg,var(--primary),var(--primary-light));color:#fff;padding:14px 24px;border-radius:12px;display:flex;align-items:center;gap:14px;box-shadow:0 4px 14px rgba(0,51,160,.28)}
+.gpa-val{font-size:34px;font-weight:900;line-height:1}
+.gpa-lbl{font-size:13px;opacity:.85;font-weight:500}
+.gpa-sub{font-size:11px;opacity:.6}
+
+/* ── CLASS CARDS ── */
+.class-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:16px}
+.class-card{background:#fff;border-radius:12px;padding:20px;cursor:pointer;transition:all .25s ease;border:2px solid transparent;box-shadow:0 1px 4px rgba(0,0,0,.05);position:relative;overflow:hidden}
+.class-card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:var(--primary)}
+.class-card:hover{border-color:var(--primary);box-shadow:0 6px 20px rgba(0,51,160,.12);transform:translateY(-3px)}
+.class-card-head{display:flex;justify-content:space-between;align-items:flex-start}
+.class-code{font-size:12px;font-weight:700;color:var(--primary);text-transform:uppercase;letter-spacing:.8px}
+.class-name{font-size:16px;font-weight:700;color:var(--text);margin-top:4px;line-height:1.3}
+.grade-badge{font-size:20px;font-weight:900;padding:6px 16px;border-radius:8px;line-height:1}
+.grade-a-bg{background:#E6F5EE;color:var(--grade-a)}.grade-b-bg{background:#EBF0FF;color:var(--grade-b)}.grade-c-bg{background:#FFF8E1;color:var(--grade-c)}.grade-ip-bg{background:var(--primary-50);color:var(--primary)}.grade-amin-bg{background:#E6F5EE;color:#007A52}
+.class-inst{font-size:13px;color:var(--text-muted);margin-top:10px}.class-inst i{margin-right:5px;color:var(--primary);font-size:12px}
+.class-foot{display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid #F0F2F5;font-size:13px;color:var(--text-muted)}
+.class-pct{font-weight:700;color:var(--text)}
+.class-bar{width:100%;height:6px;background:var(--primary-50);border-radius:3px;margin-top:10px;overflow:hidden}
+.class-bar-fill{height:100%;border-radius:3px;transition:width .8s ease}
+.bar-a{background:linear-gradient(90deg,#00875A,#00C865)}.bar-b{background:linear-gradient(90deg,#2563EB,#5B9AFF)}.bar-c{background:linear-gradient(90deg,#C9960C,#F0C040)}.bar-ip{background:linear-gradient(90deg,var(--primary),var(--primary-light))}
+
+/* ── DETAIL VIEW ── */
+#detailView{display:none}
+#detailView.active{display:block}
+#dashboardView.hidden{display:none}
+.back-btn{display:inline-flex;align-items:center;gap:8px;padding:8px 18px;font-size:14px;font-weight:600;color:var(--primary);background:var(--primary-50);border:none;border-radius:8px;cursor:pointer;transition:all .2s;font-family:inherit;margin-bottom:20px}
+.back-btn:hover{background:var(--primary-100)}
+.det-header{background:#fff;border-radius:14px;padding:28px;margin-bottom:20px;box-shadow:0 1px 4px rgba(0,0,0,.05);border-left:5px solid var(--primary)}
+.det-code{font-size:13px;font-weight:700;color:var(--primary);text-transform:uppercase;letter-spacing:1px}
+.det-name{font-size:28px;font-weight:900;color:var(--text);margin-top:4px}
+.det-meta{display:flex;gap:28px;margin-top:14px;font-size:14px;color:var(--text-muted);flex-wrap:wrap}
+.det-meta i{margin-right:6px;color:var(--primary)}
+.det-grade-row{display:flex;align-items:center;gap:24px;margin-top:20px;padding-top:18px;border-top:1px solid #F0F2F5;flex-wrap:wrap}
+.det-grade-circle{width:90px;height:90px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900}
+.det-gletter{font-size:32px;line-height:1}.det-gpct{font-size:12px;font-weight:600;opacity:.8}
+.det-breakdown{display:flex;gap:20px;flex-wrap:wrap}
+.det-bd-item{text-align:center;padding:10px 16px;background:var(--primary-50);border-radius:10px;min-width:90px}
+.det-bd-cat{font-size:11px;font-weight:600;color:var(--primary);text-transform:uppercase;letter-spacing:.5px}
+.det-bd-val{font-size:18px;font-weight:800;color:var(--text);margin-top:2px}
+.det-bd-wt{font-size:10px;color:var(--text-muted)}
+
+/* ── CATEGORY SECTIONS ── */
+.cat-section{background:#fff;border-radius:12px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.04);overflow:hidden}
+.cat-head{display:flex;justify-content:space-between;align-items:center;padding:16px 22px;cursor:pointer;transition:background .15s;user-select:none}
+.cat-head:hover{background:var(--primary-50)}
+.cat-title{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700}
+.cat-icon{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;color:#fff}
+.cat-avg{font-size:14px;font-weight:700;padding:4px 12px;border-radius:6px}
+.cat-chevron{font-size:12px;color:var(--text-muted);transition:transform .2s}.cat-chevron.up{transform:rotate(180deg)}
+.cat-body{padding:0 22px 18px}
+.cat-body.collapsed{display:none}
+.gtable{width:100%;border-collapse:collapse}
+.gtable th{text-align:left;font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.6px;padding:8px 10px;border-bottom:2px solid var(--border)}
+.gtable td{padding:10px;font-size:14px;border-bottom:1px solid #F4F6F9}
+.gtable tr:last-child td{border-bottom:none}
+.gtable tbody tr:hover td{background:var(--primary-50)}
+.gtable .num{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.mini-bar{display:inline-block;width:70px;height:5px;background:#EEF0F4;border-radius:3px;overflow:hidden;vertical-align:middle;margin-left:8px}
+.mini-bar-fill{height:100%;border-radius:3px}
+.score-hi{color:var(--grade-a)}.score-mid{color:var(--grade-b)}.score-lo{color:var(--grade-c)}.score-warn{color:var(--danger)}
+
+/* ── PAST SEMESTER TABLE ── */
+.past-table{width:100%;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+.past-table table{width:100%;border-collapse:collapse}
+.past-table th{text-align:left;padding:14px 22px;font-size:12px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.6px;background:var(--primary-50);border-bottom:2px solid var(--border)}
+.past-table td{padding:14px 22px;font-size:14px;border-bottom:1px solid #F4F6F9}
+.past-table tr:hover td{background:var(--primary-50)}
+.past-table tr:last-child td{border-bottom:none}
+.past-table .num{text-align:center}
+.gpa-row td{font-weight:700;background:var(--primary-50)!important;color:var(--primary);font-size:15px}
+
+/* ── IP CARDS (FUTURE) ── */
+.ip-card{background:#fff;border-radius:12px;padding:20px;box-shadow:0 1px 4px rgba(0,0,0,.05);border-left:4px solid var(--primary)}
+.ip-card .class-code{font-size:12px}.ip-card .class-name{font-size:15px;font-weight:700;margin-top:4px}
+.ip-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;background:var(--primary-50);color:var(--primary);border-radius:6px;font-size:12px;font-weight:700}
+.ip-badge i{font-size:9px}
+.status-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:5px}
+.dot-green{background:#00C853;box-shadow:0 0 6px rgba(0,200,83,.5);animation:pulse 2s infinite}
+.dot-blue{background:var(--primary);box-shadow:0 0 6px rgba(0,51,160,.4);animation:pulse 2.5s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* ── FOOTER ── */
+.footer{background:var(--primary-dark);color:#fff;padding:14px 28px;display:flex;justify-content:space-between;align-items:center;font-size:13px}
+.footer a{color:rgba(255,255,255,.7);text-decoration:none}.footer a:hover{color:#fff}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.anim{animation:fadeUp .35s ease forwards;opacity:0}
+.anim:nth-child(1){animation-delay:.04s}.anim:nth-child(2){animation-delay:.08s}.anim:nth-child(3){animation-delay:.12s}
+.anim:nth-child(4){animation-delay:.16s}.anim:nth-child(5){animation-delay:.2s}.anim:nth-child(6){animation-delay:.24s}
+
+/* ── RESPONSIVE ── */
+@media(max-width:768px){
+  .header-uni{font-size:14px}.header-portal{display:none}.header-right .sid{display:none}.header-right .hdiv{display:none}
+  .class-grid{grid-template-columns:1fr}.main{padding:16px}
+  .dash-header{flex-direction:column;align-items:flex-start}.det-meta{gap:12px}
+  .det-grade-row{flex-direction:column;align-items:flex-start}.sub-header{padding:0 12px;overflow-x:auto}
+}
+@media(max-width:480px){.header-shield{width:34px;height:34px;font-size:9px}.header-uni{font-size:12px}.gpa-pill{padding:10px 16px}.gpa-val{font-size:26px}}
+
+@media print{.header,.sub-header,.footer,.back-btn{display:none!important}.main{padding:0;max-width:100%}}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-left">
+    <div class="header-shield">GSU</div>
+    <span class="header-uni">Georgia State University</span>
+    <span class="header-portal">Student Gradebook</span>
+  </div>
+  <div class="header-right">
+    <button class="header-icon-btn" title="Notifications"><i class="fas fa-bell"></i></button>
+    <button class="header-icon-btn" title="Settings"><i class="fas fa-cog"></i></button>
+    <div class="hdiv"></div>
+    <span class="sname">Jaiden Oribabor</span>
+    <span class="sid">002941987</span>
+  </div>
+</header>
+
+<!-- SEMESTER TABS -->
+<nav class="sub-header">
+  <button class="sem-tab" data-sem="fall2025">Fall 2025</button>
+  <button class="sem-tab active" data-sem="spring2026">Spring 2026 <span class="sem-badge">Current</span></button>
+  <button class="sem-tab" data-sem="fall2026">Fall 2026 <span class="sem-badge">Upcoming</span></button>
+  <div class="sub-right">
+    <button class="btn-print" onclick="window.print()"><i class="fas fa-print"></i> Print</button>
+  </div>
+</nav>
+
+<!-- MAIN CONTENT -->
+<main class="main">
+  <div id="dashboardView"></div>
+  <div id="detailView"></div>
+</main>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div><i class="fas fa-calendar-alt" style="margin-right:6px"></i><span id="footerSem">Spring Semester 2026</span></div>
+  <div style="display:flex;gap:18px;opacity:.7">
+    <a href="#">Privacy</a><a href="#">Terms</a><a href="#">Help</a>
+    <span>Georgia State University</span>
+  </div>
+</footer>
+
+<script>
+/* ═══════════════════════════════════════
+   DATA
+   ═══════════════════════════════════════ */
+
+const DATA = {
+  spring2026: {
+    label: "Spring Semester 2026",
+    status: "current",
+    classes: [
+      {
+        code:"BIOL 2030", name:"Professional Development Biology & Lab",
+        instructor:"Dr. Sarah Mitchell", credits:4,
+        weights:{tests:40,homework:20,quizzes:20,online:20},
+        tests:[
+          {name:"Exam 1 – Cellular Biology",score:92,max:100,date:"02/05/2026"},
+          {name:"Exam 2 – Genetics & Heredity",score:91,max:100,date:"02/26/2026"},
+          {name:"Exam 3 – Ecology & Evolution",score:96,max:100,date:"03/19/2026"},
+          {name:"Final Exam",score:94,max:100,date:"04/28/2026"}
+        ],
+        homework:[
+          {name:"Ch 1-2 Chapter Review",score:47,max:50,date:"01/22/2026"},
+          {name:"Ch 3-4 Chapter Review",score:48,max:50,date:"02/05/2026"},
+          {name:"Ch 5-6 Chapter Review",score:45,max:50,date:"02/19/2026"},
+          {name:"Ch 7-8 Chapter Review",score:49,max:50,date:"03/05/2026"},
+          {name:"Ch 9-10 Chapter Review",score:46,max:50,date:"03/19/2026"},
+          {name:"Ch 11-12 Chapter Review",score:48,max:50,date:"04/02/2026"},
+          {name:"Lab Report 1 – Microscopy",score:95,max:100,date:"02/12/2026"},
+          {name:"Lab Report 2 – DNA Extraction",score:92,max:100,date:"03/26/2026"}
+        ],
+        quizzes:[
+          {name:"Chapter Quiz 1 (Ch 1-3)",score:29,max:30,date:"01/29/2026"},
+          {name:"Chapter Quiz 2 (Ch 4-6)",score:28,max:30,date:"02/12/2026"},
+          {name:"Chapter Quiz 3 (Ch 7-9)",score:30,max:30,date:"03/12/2026"},
+          {name:"Chapter Quiz 4 (Ch 10-12)",score:27,max:30,date:"04/09/2026"},
+          {name:"Lab Quiz 1 – Specimen ID",score:28,max:30,date:"02/19/2026"},
+          {name:"Lab Quiz 2 – Lab Techniques",score:29,max:30,date:"04/02/2026"}
+        ],
+        online:[
+          {name:"Connect Quiz 1",score:24,max:25,date:"01/20/2026"},
+          {name:"Connect Quiz 2",score:23,max:25,date:"02/03/2026"},
+          {name:"Connect Quiz 3",score:25,max:25,date:"02/17/2026"},
+          {name:"Connect Quiz 4",score:22,max:25,date:"03/03/2026"},
+          {name:"Connect Quiz 5",score:24,max:25,date:"03/17/2026"},
+          {name:"Connect Quiz 6",score:23,max:25,date:"04/07/2026"}
+        ]
+      },
+      {
+        code:"CHEM 1212", name:"Principles of Chemistry II",
+        instructor:"Joysana Thota & Dr. Elana Stroeva", credits:3,
+        weights:{tests:40,homework:20,quizzes:20,online:20},
+        tests:[
+          {name:"Exam 1 – Chemical Kinetics",score:91,max:100,date:"02/10/2026"},
+          {name:"Exam 2 – Chemical Equilibrium",score:88,max:100,date:"03/03/2026"},
+          {name:"Exam 3 – Acid-Base Chemistry",score:94,max:100,date:"03/26/2026"},
+          {name:"Final Exam",score:92,max:100,date:"04/30/2026"}
+        ],
+        homework:[
+          {name:"Mastering Chemistry Ch 13",score:92,max:100,date:"01/26/2026"},
+          {name:"Mastering Chemistry Ch 14",score:90,max:100,date:"02/09/2026"},
+          {name:"Mastering Chemistry Ch 15",score:95,max:100,date:"02/23/2026"},
+          {name:"Mastering Chemistry Ch 16",score:88,max:100,date:"03/09/2026"},
+          {name:"Mastering Chemistry Ch 17",score:93,max:100,date:"03/23/2026"},
+          {name:"Problem Set 1 – Kinetics",score:45,max:50,date:"02/16/2026"},
+          {name:"Problem Set 2 – Equilibrium",score:47,max:50,date:"03/16/2026"}
+        ],
+        quizzes:[
+          {name:"Chapter Quiz 13 – Kinetics",score:18,max:20,date:"01/28/2026"},
+          {name:"Chapter Quiz 14 – Equilibrium",score:19,max:20,date:"02/18/2026"},
+          {name:"Chapter Quiz 15 – Acids & Bases",score:17,max:20,date:"03/11/2026"},
+          {name:"Chapter Quiz 16 – Solubility",score:19,max:20,date:"03/25/2026"},
+          {name:"Chapter Quiz 17 – Thermodynamics",score:18,max:20,date:"04/15/2026"}
+        ],
+        online:[
+          {name:"Sapling Quiz 1",score:23,max:25,date:"01/21/2026"},
+          {name:"Sapling Quiz 2",score:22,max:25,date:"02/04/2026"},
+          {name:"Sapling Quiz 3",score:24,max:25,date:"02/18/2026"},
+          {name:"Sapling Quiz 4",score:25,max:25,date:"03/04/2026"},
+          {name:"Sapling Quiz 5",score:21,max:25,date:"03/18/2026"},
+          {name:"Sapling Quiz 6",score:23,max:25,date:"04/08/2026"}
+        ]
+      },
+      {
+        code:"CHEM 1212L", name:"Principles of Chemistry II Lab",
+        instructor:"Dr. Connors Brian & Dr. Anita Fritzer", credits:1,
+        weights:{tests:30,homework:25,quizzes:25,online:20},
+        tests:[
+          {name:"Lab Practical 1 – Titration",score:87,max:100,date:"03/04/2026"},
+          {name:"Lab Practical 2 – Synthesis",score:89,max:100,date:"04/15/2026"}
+        ],
+        homework:[
+          {name:"Pre-Lab Assignment 1",score:9,max:10,date:"01/20/2026"},
+          {name:"Pre-Lab Assignment 2",score:8,max:10,date:"01/27/2026"},
+          {name:"Pre-Lab Assignment 3",score:9,max:10,date:"02/03/2026"},
+          {name:"Pre-Lab Assignment 4",score:7,max:10,date:"02/10/2026"},
+          {name:"Pre-Lab Assignment 5",score:9,max:10,date:"02/17/2026"},
+          {name:"Pre-Lab Assignment 6",score:8,max:10,date:"02/24/2026"},
+          {name:"Pre-Lab Assignment 7",score:10,max:10,date:"03/10/2026"},
+          {name:"Pre-Lab Assignment 8",score:9,max:10,date:"03/24/2026"}
+        ],
+        quizzes:[
+          {name:"Lab Quiz 1 – Safety & Equipment",score:88,max:100,date:"01/22/2026"},
+          {name:"Lab Quiz 2 – Solutions",score:90,max:100,date:"02/05/2026"},
+          {name:"Lab Quiz 3 – Acid-Base",score:85,max:100,date:"02/19/2026"},
+          {name:"Lab Quiz 4 – Redox",score:91,max:100,date:"03/12/2026"},
+          {name:"Lab Quiz 5 – Equilibrium",score:89,max:100,date:"03/26/2026"},
+          {name:"Lab Quiz 6 – Final Review",score:91,max:100,date:"04/16/2026"}
+        ],
+        online:[
+          {name:"Safety Certification Quiz",score:92,max:100,date:"01/15/2026"},
+          {name:"Technique Quiz 1 – Pipetting",score:88,max:100,date:"02/02/2026"},
+          {name:"Technique Quiz 2 – Filtration",score:90,max:100,date:"02/23/2026"},
+          {name:"Data Analysis Quiz",score:87,max:100,date:"03/16/2026"},
+          {name:"Online Assessment 1",score:91,max:100,date:"04/01/2026"},
+          {name:"Online Assessment 2",score:92,max:100,date:"04/20/2026"}
+        ]
+      },
+      {
+        code:"MATH 1113", name:"Precalculus",
+        instructor:"Dr. James Chen", credits:3,
+        weights:{tests:40,homework:20,quizzes:20,online:20},
+        tests:[
+          {name:"Test 1 – Functions & Graphs",score:93,max:100,date:"02/07/2026"},
+          {name:"Test 2 – Trigonometry",score:90,max:100,date:"03/07/2026"},
+          {name:"Test 3 – Analytic Geometry",score:94,max:100,date:"04/04/2026"},
+          {name:"Final Exam",score:92,max:100,date:"04/29/2026"}
+        ],
+        homework:[
+          {name:"WebAssign HW 1 – Functions",score:95,max:100,date:"01/21/2026"},
+          {name:"WebAssign HW 2 – Polynomials",score:91,max:100,date:"01/28/2026"},
+          {name:"WebAssign HW 3 – Rational Expr",score:94,max:100,date:"02/04/2026"},
+          {name:"WebAssign HW 4 – Exponentials",score:90,max:100,date:"02/11/2026"},
+          {name:"WebAssign HW 5 – Logarithms",score:97,max:100,date:"02/18/2026"},
+          {name:"WebAssign HW 6 – Trig Functions",score:93,max:100,date:"02/25/2026"},
+          {name:"WebAssign HW 7 – Trig Identities",score:88,max:100,date:"03/04/2026"},
+          {name:"WebAssign HW 8 – Vectors",score:95,max:100,date:"03/11/2026"},
+          {name:"WebAssign HW 9 – Conics",score:92,max:100,date:"03/25/2026"},
+          {name:"WebAssign HW 10 – Sequences",score:94,max:100,date:"04/08/2026"}
+        ],
+        quizzes:[
+          {name:"Quiz 1 – Function Analysis",score:29,max:30,date:"01/30/2026"},
+          {name:"Quiz 2 – Graphing Techniques",score:27,max:30,date:"02/20/2026"},
+          {name:"Quiz 3 – Trig Identities",score:28,max:30,date:"03/13/2026"},
+          {name:"Quiz 4 – Equation Solving",score:27,max:30,date:"04/01/2026"},
+          {name:"Quiz 5 – Comprehensive Review",score:28,max:30,date:"04/22/2026"}
+        ],
+        online:[
+          {name:"MyMathLab Quiz 1",score:93,max:100,date:"01/23/2026"},
+          {name:"MyMathLab Quiz 2",score:90,max:100,date:"02/06/2026"},
+          {name:"MyMathLab Quiz 3",score:96,max:100,date:"02/20/2026"},
+          {name:"MyMathLab Quiz 4",score:92,max:100,date:"03/06/2026"},
+          {name:"MyMathLab Quiz 5",score:95,max:100,date:"03/20/2026"},
+          {name:"MyMathLab Quiz 6",score:91,max:100,date:"04/03/2026"},
+          {name:"MyMathLab Quiz 7",score:94,max:100,date:"04/17/2026"}
+        ]
+      },
+      {
+        code:"POLS 1101", name:"American Government",
+        instructor:"Dr. Michelle Thompson", credits:3,
+        weights:{tests:40,homework:20,quizzes:20,online:20},
+        tests:[
+          {name:"Exam 1 – The Constitution",score:95,max:100,date:"02/12/2026"},
+          {name:"Exam 2 – Branches of Govt",score:92,max:100,date:"03/12/2026"},
+          {name:"Exam 3 – Civil Rights & Liberties",score:97,max:100,date:"04/09/2026"},
+          {name:"Final Exam",score:94,max:100,date:"05/01/2026"}
+        ],
+        homework:[
+          {name:"Reading Response 1 – Federalist Papers",score:96,max:100,date:"01/28/2026"},
+          {name:"Reading Response 2 – Bill of Rights",score:93,max:100,date:"02/18/2026"},
+          {name:"Research Paper – Policy Analysis",score:95,max:100,date:"03/25/2026"},
+          {name:"Current Events Analysis 1",score:94,max:100,date:"02/25/2026"},
+          {name:"Current Events Analysis 2",score:97,max:100,date:"04/01/2026"},
+          {name:"Civic Engagement Report",score:92,max:100,date:"04/22/2026"}
+        ],
+        quizzes:[
+          {name:"Chapter Quiz 1-3",score:19,max:20,date:"01/30/2026"},
+          {name:"Chapter Quiz 4-6",score:18,max:20,date:"02/20/2026"},
+          {name:"Chapter Quiz 7-9",score:20,max:20,date:"03/13/2026"},
+          {name:"Chapter Quiz 10-12",score:19,max:20,date:"04/03/2026"},
+          {name:"Chapter Quiz 13-15",score:19,max:20,date:"04/17/2026"}
+        ],
+        online:[
+          {name:"iClicker Quiz 1",score:98,max:100,date:"01/21/2026"},
+          {name:"iClicker Quiz 2",score:94,max:100,date:"02/11/2026"},
+          {name:"iClicker Quiz 3",score:96,max:100,date:"03/04/2026"},
+          {name:"iClicker Quiz 4",score:92,max:100,date:"03/25/2026"},
+          {name:"iClicker Quiz 5",score:95,max:100,date:"04/15/2026"}
+        ]
+      },
+      {
+        code:"SCOM 2050", name:"Media, Culture and Society",
+        instructor:"Dr. Robert Hayes", credits:3,
+        weights:{tests:40,homework:20,quizzes:20,online:20},
+        tests:[
+          {name:"Exam 1 – Media Theory",score:96,max:100,date:"02/14/2026"},
+          {name:"Exam 2 – Culture & Impact",score:93,max:100,date:"03/14/2026"},
+          {name:"Midterm Exam",score:95,max:100,date:"03/05/2026"},
+          {name:"Final Exam",score:92,max:100,date:"04/27/2026"}
+        ],
+        homework:[
+          {name:"Media Analysis 1 – News Framing",score:94,max:100,date:"01/29/2026"},
+          {name:"Media Analysis 2 – Social Media",score:97,max:100,date:"02/26/2026"},
+          {name:"Reading Summary 1",score:92,max:100,date:"02/05/2026"},
+          {name:"Reading Summary 2",score:95,max:100,date:"03/12/2026"},
+          {name:"Content Analysis Project",score:93,max:100,date:"04/02/2026"},
+          {name:"Reflection Paper",score:90,max:100,date:"04/16/2026"},
+          {name:"Group Discussion Post 1",score:96,max:100,date:"02/19/2026"},
+          {name:"Group Discussion Post 2",score:94,max:100,date:"04/09/2026"}
+        ],
+        quizzes:[
+          {name:"Chapter Quiz 1-2",score:19,max:20,date:"01/28/2026"},
+          {name:"Chapter Quiz 3-4",score:18,max:20,date:"02/18/2026"},
+          {name:"Chapter Quiz 5-6",score:20,max:20,date:"03/11/2026"},
+          {name:"Chapter Quiz 7-8",score:18,max:20,date:"04/01/2026"},
+          {name:"Chapter Quiz 9-10",score:19,max:20,date:"04/22/2026"}
+        ],
+        online:[
+          {name:"Canvas Quiz 1",score:96,max:100,date:"01/22/2026"},
+          {name:"Canvas Quiz 2",score:92,max:100,date:"02/05/2026"},
+          {name:"Canvas Quiz 3",score:94,max:100,date:"02/19/2026"},
+          {name:"Canvas Quiz 4",score:90,max:100,date:"03/05/2026"},
+          {name:"Canvas Quiz 5",score:98,max:100,date:"04/02/2026"},
+          {name:"Canvas Quiz 6",score:93,max:100,date:"04/23/2026"}
+        ]
+      }
+    ]
+  },
+  fall2025: {
+    label: "Fall Semester 2025",
+    status: "completed",
+    classes: [
+      {code:"CHEM 1211",name:"Principles of Chemistry I",credits:3,grade:"C",gradePoint:2.0,gradePct:76.4},
+      {code:"CHEM 1211L",name:"Principles of Chemistry I Lab",credits:1,grade:"A",gradePoint:4.0,gradePct:94.2},
+      {code:"ENG 1102",name:"English Composition II",credits:3,grade:"A-",gradePoint:3.7,gradePct:91.5},
+      {code:"GSU 1010",name:"First Year GSU Experience",credits:2,grade:"A",gradePoint:4.0,gradePct:97.0},
+      {code:"MUA 1930",name:"Music, Society and Culture",credits:3,grade:"A",gradePoint:4.0,gradePct:95.8},
+      {code:"SCOM 1000",name:"Human Communication",credits:3,grade:"A",gradePoint:4.0,gradePct:96.1}
+    ]
+  },
+  fall2026: {
+    label: "Fall Semester 2026",
+    status: "upcoming",
+    classes: [
+      {code:"BIOL 2107",name:"Principles of Biology II",credits:3},
+      {code:"BIOL 2107L",name:"Principles of Biology Lab II",credits:1},
+      {code:"ECON 2100",name:"Global Economics",credits:3},
+      {code:"GEOG 1112/1112L",name:"Intro to Weather and Climate & Lab",credits:4},
+      {code:"SOCI 1101",name:"Introduction to Sociology",credits:3}
+    ]
+  }
+};
+
+/* ═══════════════════════════════════════
+   UTILITY FUNCTIONS
+   ═══════════════════════════════════════ */
+
+// Calculate average percentage from array of {score, max}
+function avgPct(arr){
+  if(!arr||!arr.length)return 0;
+  let ts=0,tm=0;
+  arr.forEach(a=>{ts+=a.score;tm+=a.max});
+  return tm>0?(ts/tm*100):0;
+}
+
+// Get letter grade from percentage
+function letterGrade(pct){
+  if(pct>=93)return"A";if(pct>=90)return"A-";if(pct>=87)return"B+";
+  if(pct>=83)return"B";if(pct>=80)return"B-";if(pct>=77)return"C+";
+  if(pct>=73)return"C";if(pct>=70)return"C-";if(pct>=67)return"D+";
+  if(pct>=63)return"D";if(pct>=60)return"D-";return"F";
+}
+
+// Grade point value
+function gradePoint(letter){
+  const map={"A":4.0,"A-":3.7,"B+":3.3,"B":3.0,"B-":2.7,"C+":2.3,"C":2.0,"C-":1.7,"D+":1.3,"D":1.0,"D-":0.7,"F":0};
+  return map[letter]||0;
+}
+
+// Color class for score
+function scoreColor(pct){
+  if(pct>=90)return"score-hi";if(pct>=80)return"score-mid";if(pct>=70)return"score-lo";return"score-warn";
+}
+
+// Grade badge class
+function gradeBadgeCls(letter){
+  if(letter==="A"||letter==="A-")return"grade-a-bg";
+  if(letter==="B+"||letter==="B"||letter==="B-")return"grade-b-bg";
+  if(letter==="C+"||letter==="C"||letter==="C-")return"grade-c-bg";
+  return"grade-ip-bg";
+}
+
+// Bar class
+function barCls(letter){
+  if(letter==="A"||letter==="A-")return"bar-a";
+  if(letter==="B+"||letter==="B"||letter==="B-")return"bar-b";
+  if(letter==="C+"||letter==="C"||letter==="C-")return"bar-c";
+  return"bar-ip";
+}
+
+// Calculate overall class percentage from weighted categories
+function classOverall(cls){
+  const t=avgPct(cls.tests), h=avgPct(cls.homework), q=avgPct(cls.quizzes), o=avgPct(cls.online);
+  const w=cls.weights;
+  return t*(w.tests/100)+h*(w.homework/100)+q*(w.quizzes/100)+o*(w.online/100);
+}
+
+// Calculate semester GPA
+function semGPA(classes, isDetailed){
+  let totalPts=0, totalCr=0;
+  if(isDetailed){
+    classes.forEach(c=>{
+      const ov=classOverall(c);
+      const lg=letterGrade(ov);
+      totalPts+=gradePoint(lg)*c.credits;
+      totalCr+=c.credits;
+    });
+  } else {
+    classes.forEach(c=>{
+      totalPts+=(c.gradePoint||0)*c.credits;
+      totalCr+=c.credits;
+    });
+  }
+  return totalCr>0?(totalPts/totalCr):0;
+}
+
+// Cumulative GPA across all completed semesters
+function cumulGPA(){
+  // Fall 2025
+  let pts=0, cr=0;
+  DATA.fall2025.classes.forEach(c=>{pts+=(c.gradePoint||0)*c.credits;cr+=c.credits});
+  // Spring 2026
+  DATA.spring2026.classes.forEach(c=>{
+    const ov=classOverall(c);
+    const lg=letterGrade(ov);
+    pts+=gradePoint(lg)*c.credits;
+    cr+=c.credits;
+  });
+  return cr>0?(pts/cr):0;
+}
+
+/* ═══════════════════════════════════════
+   RENDER FUNCTIONS
+   ═══════════════════════════════════════ */
+
+let currentSem = "spring2026";
+let currentClassIdx = null;
+
+function renderDashboard(){
+  const dash = document.getElementById("dashboardView");
+  const det = document.getElementById("detailView");
+  det.classList.remove("active");
+  dash.classList.remove("hidden");
+  currentClassIdx = null;
+
+  const sem = DATA[currentSem];
+  document.getElementById("footerSem").textContent = sem.label;
+
+  if(currentSem==="spring2026") renderSpring2026(dash, sem);
+  else if(currentSem==="fall2025") renderFall2025(dash, sem);
+  else if(currentSem==="fall2026") renderFall2026(dash, sem);
+}
+
+function renderSpring2026(container, sem){
+  const gpa = semGPA(sem.classes, true).toFixed(2);
+  const cgpa = cumulGPA().toFixed(2);
+  const totalCr = sem.classes.reduce((s,c)=>s+c.credits,0);
+
+  let html = `
+  <div class="dash-header">
+    <div>
+      <div class="dash-title">Spring 2026 Grade Summary</div>
+      <div class="dash-sub"><span class="status-dot dot-green"></span>Currently Enrolled &bull; ${sem.classes.length} Classes &bull; ${totalCr} Credit Hours</div>
+    </div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap">
+      <div class="gpa-pill">
+        <div><div class="gpa-val">${gpa}</div><div class="gpa-lbl">Semester GPA</div><div class="gpa-sub">of 4.0</div></div>
+      </div>
+      <div class="gpa-pill" style="background:linear-gradient(135deg,#002275,#0033A0)">
+        <div><div class="gpa-val">${cgpa}</div><div class="gpa-lbl">Cumulative GPA</div><div class="gpa-sub">of 4.0</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="class-grid">`;
+
+  sem.classes.forEach((cls,i)=>{
+    const ov = classOverall(cls);
+    const lg = letterGrade(ov);
+    html += `
+    <div class="class-card anim" onclick="openClass(${i})" style="animation-delay:${i*0.06}s">
+      <div class="class-card-head">
+        <div>
+          <div class="class-code">${cls.code}</div>
+          <div class="class-name">${cls.name}</div>
+        </div>
+        <div class="grade-badge ${gradeBadgeCls(lg)}">${lg}</div>
+      </div>
+      <div class="class-inst"><i class="fas fa-user"></i>${cls.instructor}</div>
+      <div class="class-foot">
+        <span><i class="fas fa-clock" style="margin-right:4px"></i>${cls.credits} Credits</span>
+        <span class="class-pct">${ov.toFixed(1)}%</span>
+      </div>
+      <div class="class-bar"><div class="class-bar-fill ${barCls(lg)}" style="width:${ov}%"></div></div>
+    </div>`;
+  });
+
+  html += `</div>`;
+  container.innerHTML = html;
+}
+
+function renderFall2025(container, sem){
+  const gpa = semGPA(sem.classes, false).toFixed(2);
+  const totalCr = sem.classes.reduce((s,c)=>s+c.credits,0);
+  const totalPts = sem.classes.reduce((s,c)=>s+(c.gradePoint||0)*c.credits,0);
+
+  let rows = "";
+  sem.classes.forEach(c=>{
+    const gp = c.gradePoint||0;
+    const pts = (gp*c.credits).toFixed(1);
+    rows += `<tr>
+      <td style="font-weight:700;color:var(--primary)">${c.code}</td>
+      <td>${c.name}</td>
+      <td class="num">${c.credits}</td>
+      <td class="num"><span class="grade-badge ${gradeBadgeCls(c.grade)}" style="font-size:15px;padding:3px 10px">${c.grade}</span></td>
+      <td class="num">${gp.toFixed(1)}</td>
+      <td class="num">${pts}</td>
+      <td class="num" style="font-weight:600">${c.gradePct}%</td>
+    </tr>`;
+  });
+
+  container.innerHTML = `
+  <div class="dash-header">
+    <div>
+      <div class="dash-title">Fall 2025 Grade Summary</div>
+      <div class="dash-sub">Completed &bull; ${sem.classes.length} Classes &bull; ${totalCr} Credit Hours</div>
+    </div>
+    <div class="gpa-pill">
+      <div><div class="gpa-val">${gpa}</div><div class="gpa-lbl">Semester GPA</div><div class="gpa-sub">of 4.0</div></div>
+    </div>
+  </div>
+  <div class="past-table">
+    <table>
+      <thead><tr>
+        <th>Course</th><th>Class Name</th><th style="text-align:center">Credits</th>
+        <th style="text-align:center">Grade</th><th style="text-align:center">Grade Pts</th>
+        <th style="text-align:center">Quality Pts</th><th style="text-align:center">Percentage</th>
+      </tr></thead>
+      <tbody>${rows}
+        <tr class="gpa-row"><td colspan="2" style="text-align:right">Semester Totals</td>
+        <td class="num">${totalCr}</td><td></td><td></td>
+        <td class="num">${totalPts.toFixed(1)}</td>
+        <td class="num">GPA: ${gpa}</td></tr>
+      </tbody>
+    </table>
+  </div>`;
+}
+
+function renderFall2026(container, sem){
+  const totalCr = sem.classes.reduce((s,c)=>s+c.credits,0);
+  let cards = "";
+  sem.classes.forEach((c,i)=>{
+    cards += `
+    <div class="ip-card anim" style="animation-delay:${i*0.06}s">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div>
+          <div class="class-code" style="color:var(--primary)">${c.code}</div>
+          <div class="class-name">${c.name}</div>
+        </div>
+        <span class="ip-badge"><i class="fas fa-hourglass-half"></i> IP</span>
+      </div>
+      <div style="margin-top:10px;font-size:13px;color:var(--text-muted)"><i class="fas fa-clock" style="margin-right:4px;color:var(--primary)"></i>${c.credits} Credits</div>
+    </div>`;
+  });
+
+  container.innerHTML = `
+  <div class="dash-header">
+    <div>
+      <div class="dash-title">Fall 2026 Course Schedule</div>
+      <div class="dash-sub"><span class="status-dot dot-blue"></span>Upcoming Semester &bull; ${sem.classes.length} Classes &bull; ${totalCr} Credit Hours</div>
+    </div>
+  </div>
+  <div class="class-grid">${cards}</div>
+  <div style="margin-top:24px;padding:20px;background:#fff;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.04);text-align:center;color:var(--text-muted)">
+    <i class="fas fa-info-circle" style="color:var(--primary);margin-right:6px"></i>
+    Grades will be available once the semester begins. All courses are currently marked as <strong>In Progress (IP)</strong>.
+  </div>`;
+}
+
+/* ═══════════════════════════════════════
+   CLASS DETAIL VIEW
+   ═══════════════════════════════════════ */
+
+function openClass(idx){
+  currentClassIdx = idx;
+  const cls = DATA.spring2026.classes[idx];
+  const dash = document.getElementById("dashboardView");
+  const det = document.getElementById("detailView");
+  dash.classList.add("hidden");
+  det.classList.add("active");
+  window.scrollTo({top:0,behavior:"smooth"});
+
+  const ov = classOverall(cls);
+  const lg = letterGrade(ov);
+  const tAvg = avgPct(cls.tests);
+  const hAvg = avgPct(cls.homework);
+  const qAvg = avgPct(cls.quizzes);
+  const oAvg = avgPct(cls.online);
+  const gp = gradePoint(lg);
+
+  const circleBg = lg.startsWith("A")?"#E6F5EE":lg.startsWith("B")?"#EBF0FF":"#FFF8E1";
+  const circleColor = lg.startsWith("A")?"var(--grade-a)":lg.startsWith("B")?"var(--grade-b)":"var(--grade-c)";
+
+  let html = `
+  <button class="back-btn" onclick="renderDashboard()"><i class="fas fa-arrow-left"></i> Back to Spring 2026</button>
+
+  <div class="det-header">
+    <div class="det-code">${cls.code}</div>
+    <div class="det-name">${cls.name}</div>
+    <div class="det-meta">
+      <span><i class="fas fa-user"></i>${cls.instructor}</span>
+      <span><i class="fas fa-clock"></i>${cls.credits} Credit Hours</span>
+      <span><i class="fas fa-calendar"></i>Spring 2026</span>
+      <span><i class="fas fa-graduation-cap"></i>${gp.toFixed(1)} Grade Points</span>
+    </div>
+    <div class="det-grade-row">
+      <div class="det-grade-circle" style="background:${circleBg};color:${circleColor}">
+        <div class="det-gletter">${lg}</div>
+        <div class="det-gpct">${ov.toFixed(1)}%</div>
+      </div>
+      <div class="det-breakdown">
+        <div class="det-bd-item"><div class="det-bd-cat">Tests (${cls.weights.tests}%)</div><div class="det-bd-val">${tAvg.toFixed(1)}%</div></div>
+        <div class="det-bd-item"><div class="det-bd-cat">Homework (${cls.weights.homework}%)</div><div class="det-bd-val">${hAvg.toFixed(1)}%</div></div>
+        <div class="det-bd-item"><div class="det-bd-cat">Quizzes (${cls.weights.quizzes}%)</div><div class="det-bd-val">${qAvg.toFixed(1)}%</div></div>
+        <div class="det-bd-item"><div class="det-bd-cat">Online (${cls.weights.online}%)</div><div class="det-bd-val">${oAvg.toFixed(1)}%</div></div>
+      </div>
+    </div>
+  </div>`;
+
+  // Category sections
+  const cats = [
+    {key:"tests",label:"Test Scores",icon:"fa-file-alt",color:"#CC3333",avg:tAvg},
+    {key:"homework",label:"Homework",icon:"fa-pencil-alt",color:"#0066CC",avg:hAvg},
+    {key:"quizzes",label:"Quizzes",icon:"fa-question-circle",color:"#00875A",avg:qAvg},
+    {key:"online",label:"Online Quizzes",icon:"fa-laptop",color:"#7C3AED",avg:oAvg}
+  ];
+
+  cats.forEach((cat,ci)=>{
+    const items = cls[cat.key];
+    const catAvg = cat.avg;
+    const catLg = letterGrade(catAvg);
+    let rows = "";
+    items.forEach((it,ii)=>{
+      const pct = it.max>0?(it.score/it.max*100):0;
+      const sc = pct>=90?"score-hi":pct>=80?"score-mid":pct>=70?"score-lo":"score-warn";
+      const barFill = pct>=90?"#00875A":pct>=80?"#2563EB":pct>=70?"#C9960C":"#CC3333";
+      rows += `<tr>
+        <td style="font-weight:500">${it.name}</td>
+        <td class="num">${it.date}</td>
+        <td class="num">${it.score}/${it.max}</td>
+        <td class="num ${sc}">${pct.toFixed(1)}%
+          <span class="mini-bar"><span class="mini-bar-fill" style="width:${pct}%;background:${barFill}"></span></span>
+        </td>
+      </tr>`;
+    });
+
+    html += `
+    <div class="cat-section">
+      <div class="cat-head" onclick="toggleCat(this)">
+        <div class="cat-title">
+          <div class="cat-icon" style="background:${cat.color}"><i class="fas ${cat.icon}"></i></div>
+          ${cat.label}
+          <span style="font-size:13px;color:var(--text-muted);font-weight:400">(${items.length} items)</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px">
+          <span class="cat-avg ${gradeBadgeCls(catLg)}" style="font-size:13px">${catAvg.toFixed(1)}% &mdash; ${catLg}</span>
+          <i class="fas fa-chevron-down cat-chevron"></i>
+        </div>
+      </div>
+      <div class="cat-body">
+        <table class="gtable">
+          <thead><tr><th>Assignment</th><th style="text-align:right">Date</th><th style="text-align:right">Score</th><th style="text-align:right">Percentage</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    </div>`;
+  });
+
+  det.innerHTML = html;
+}
+
+function toggleCat(el){
+  const body = el.nextElementSibling;
+  const chev = el.querySelector(".cat-chevron");
+  body.classList.toggle("collapsed");
+  chev.classList.toggle("up");
+}
+
+/* ═══════════════════════════════════════
+   SEMESTER TAB SWITCHING
+   ═══════════════════════════════════════ */
+
+document.querySelectorAll(".sem-tab").forEach(tab=>{
+  tab.addEventListener("click",function(){
+    document.querySelectorAll(".sem-tab").forEach(t=>t.classList.remove("active"));
+    this.classList.add("active");
+    currentSem = this.dataset.sem;
+    renderDashboard();
+  });
+});
+
+/* ═══════════════════════════════════════
+   INITIAL RENDER
+   ═══════════════════════════════════════ */
+
+renderDashboard();
+</script>
+</body>
+</html>
+```
